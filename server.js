@@ -1,30 +1,8 @@
-const express = require('express');
-
-const app = express()
-
-const PORT = 3000;
-
-// Middleware to read JSON data
-app.use(express.json());
-
-app.get('/', (req, res) => {
-    res.send('Hello World! Express.js is working!');
-});
-
-app.get('/api/users', (req, res) => {
-    res.json([
-        {
-            id: 1,
-            name: 'Manin'
-        },
-        {
-            id: 2,
-            name: 'Yawin'
-        }
-    ]);
-});
+const config = require('./src/config');
+const app = require('./src/app');
 
 //start server
-app.listen(PORT, () => {
-    console.log(`Server is running at htttp://localhost:${PORT}`);
+app.listen(config.port, (error) => {
+    if (error) throw error;
+    console.log(`Server is running at http://localhost:${config.port}`);
 });
