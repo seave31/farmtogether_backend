@@ -1,6 +1,6 @@
-// The logged-in user's own profile. Fields are listed by hand so that
-// passwordHash can never leak.
-const toPrivateUser = (user) => ({
+// DTO: the JSON shape the mobile app receives. Fields are listed by hand so that
+// passwordHash and status can never leak.
+const privateUser = (user) => ({
     id: user.id,
     phone: user.phone,
     email: user.email,
@@ -16,4 +16,11 @@ const toPrivateUser = (user) => ({
     updatedAt: user.updatedAt,
 });
 
-module.exports = { toPrivateUser };
+// Response after register or login: the user plus their new tokens.
+const session = ({ user, accessToken, refreshToken }) => ({
+    user: privateUser(user),
+    accessToken,
+    refreshToken,
+});
+
+module.exports = { privateUser, session };

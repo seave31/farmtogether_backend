@@ -14,6 +14,29 @@ To run the tests, set `TEST_DATABASE_URL` to a separate database, create its
 tables with `npm run db:deploy` (with `DATABASE_URL` pointing to it), then run
 `npm test`.
 
+## Architecture: Controller + Service + Repository + DTO
+
+A request flows down the layers; each layer only calls the one below it.
+
+```
+route → middleware → controller → service → repository → database (Prisma)
+                         ↓
+                        DTO
+```
+
+| Layer | Folder | Job |
+|---|---|---|
+| Routes | `src/routes/` | Map each URL to its middleware and controller. No logic. |
+| Middleware | `src/middleware/` | Rate limiting, login check, body validation, error handling. |
+| Controller | `src/controllers/` | Read the request, call a service, send the response through a DTO. |
+| Service | `src/services/` | Business rules (passwords, tokens, account status). No HTTP, no database queries. |
+| Repository | `src/repositories/` | The only code that queries the database. Functions accept a transaction. |
+| Model | `prisma/schema.prisma` | Tables and relations; Prisma generates the client from it. |
+| DTO | `src/dtos/` | The JSON shape the mobile app receives (never `passwordHash`). |
+
+To add a feature, for example farms: `farm.repository.js` → `farm.service.js` →
+`farm.controller.js` → `farm.dto.js` → `farm.routes.js`, then mount the router in `src/app.js`.
+
 ## Endpoints (`/api/v1`)
 
 | Method | Path | Body |

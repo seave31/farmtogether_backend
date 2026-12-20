@@ -1,6 +1,6 @@
-const prisma = require('../db');
 const { ApiError } = require('../errors');
-const { verifyAccessToken } = require('../tokens');
+const userRepository = require('../repositories/user.repository');
+const { verifyAccessToken } = require('../services/token.service');
 
 // Loads the user on every request, so suspending an account works immediately.
 async function requireAuth(req, res, next) {
@@ -13,10 +13,7 @@ async function requireAuth(req, res, next) {
         throw new ApiError(401, 'UNAUTHORIZED', 'Please log in');
     }
 
-    const user = await prisma.user.findUnique({
-        where: { id: userId },
-        include: { interests: true },
-    });
+    const user = await userRepository.findById(userId);
     if (!user || user.status === 'deleted') throw new ApiError(401, 'UNAUTHORIZED', 'Please log in');
     if (user.status === 'suspended') {
         throw new ApiError(403, 'ACCOUNT_SUSPENDED', 'This account is suspended');
