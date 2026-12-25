@@ -3,7 +3,7 @@ const express = require('express');
 const authController = require('../controllers/auth.controller');
 const { validate } = require('../middleware/validate');
 const { authLimiter, loginLimiter } = require('../middleware/rateLimit');
-const { registerSchema, loginSchema, refreshSchema } = require('../validation');
+const { registerSchema, loginSchema, refreshSchema } = require('../validators/account.validator');
 
 const router = express.Router();
 router.use(authLimiter);

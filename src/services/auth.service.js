@@ -11,7 +11,7 @@ async function register({ password, ...profile }) {
     const passwordHash = await hashPassword(password);
     return withTransaction(async (tx) => {
         const user = await userRepository.create({ ...profile, passwordHash }, tx);
-        return { user, ...(await issueTokens(user.id, tx)) };
+        return { user, ...(await issueTokens(user.id, tx)) }; //generate tokens
     });
 }
 

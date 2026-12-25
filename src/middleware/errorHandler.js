@@ -11,6 +11,11 @@ function toApiError(err) {
         if (target.includes('email')) {
             return new ApiError(409, 'EMAIL_TAKEN', 'Email already registered', { email: 'Already registered' });
         }
+        return new ApiError(409, 'ALREADY_EXISTS', 'This already exists');
+    }
+    // ON DELETE NO ACTION: e.g. deleting a category that transactions still use.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
+        return new ApiError(409, 'IN_USE', 'It is still in use, so it cannot be deleted');
     }
     if (err.type === 'entity.parse.failed') {
         return new ApiError(400, 'INVALID_JSON', 'Request body is not valid JSON');

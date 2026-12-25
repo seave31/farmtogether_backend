@@ -8,7 +8,7 @@ const {
     updateProfileSchema,
     changePasswordSchema,
     deleteAccountSchema,
-} = require('../validation');
+} = require('../validators/account.validator');
 
 const router = express.Router();
 router.use(requireAuth);

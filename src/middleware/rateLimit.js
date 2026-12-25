@@ -1,6 +1,6 @@
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { ApiError } = require('../errors');
-const { normalizePhone } = require('../validation');
+const { normalizePhone } = require('../validators/account.validator');
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
