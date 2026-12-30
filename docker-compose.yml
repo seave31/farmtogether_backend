@@ -1,0 +1,38 @@
+services:
+  backend:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      database:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # Inside Docker the database host is "database", not "localhost".
+      DATABASE_URL: postgresql://postgres:password@database:5432/farmtogether?schema=public
+    # Create the tables and built-in data, then start. -L lets nodemon see edits made on Windows.
+    command: sh -c "npm run db:deploy && npm run db:seed && npm run dev -- -L"
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+  database:
+    image: postgres:17
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: farmtogether
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "farmtogether"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
